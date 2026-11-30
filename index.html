@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1 class="title">Expense Tracker</h1>
+
+    <!-- Form -->
+    <div class="card">
+      <form id="expense-form" class="expense-form">
+        <input id="title" class="input" type="text" placeholder="Kharcha kis cheez ka tha?" required>
+        <input id="amount" class="input" type="number" min="1" placeholder="Amount (Rs.)" required>
+        <select id="category" class="input">
+          <option>Food</option>
+          <option>Travel</option>
+          <option>Study</option>
+          <option>Other</option>
+        </select>
+        <button type="submit" class="btn-add">Add Expense</button>
+      </form>
+    </div>
+
+    <!-- Total -->
+    <div class="card total-card">
+      <p class="total-label">Total kharcha</p>
+      <p id="total" class="total-amount">Rs. 0</p>
+    </div>
+
+    <!-- List -->
+    <ul id="list" class="expense-list card"></ul>
+    <p id="empty" class="empty-text">Abhi koi kharcha nahi hai.</p>
+  </div>
+
+  <script>
+    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+    const form = document.getElementById("expense-form");
+    const list = document.getElementById("list");
+    const totalEl = document.getElementById("total");
+    const emptyEl = document.getElementById("empty");
+
+    function save() {
+      localStorage.setItem("expenses", JSON.stringify(expenses));
+    }
+
+    function render() {
+      list.innerHTML = "";
+      let total = 0;
+
+      expenses.forEach((item, index) => {
+        total += item.amount;
+
+        const li = document.createElement("li");
+        li.className = "expense-item";
+        li.innerHTML = `
+          <div>
+            <p class="expense-title">${item.title}</p>
+            <p class="expense-category">${item.category}</p>
+          </div>
+          <div class="expense-right">
+            <span class="expense-amount">Rs. ${item.amount}</span>
+            <button data-index="${index}" class="btn-delete">Delete</button>
+          </div>`;
+        list.appendChild(li);
+      });
+
+      totalEl.textContent = "Rs. " + total;
+      emptyEl.style.display = expenses.length ? "none" : "block";
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      expenses.push({
+        title: document.getElementById("title").value,
+        amount: Number(document.getElementById("amount").value),
+        category: document.getElementById("category").value
+      });
+
+      save();
+      render();
+      form.reset();
+    });
+
+    list.addEventListener("click", (e) => {
+      if (e.target.tagName === "BUTTON") {
+        expenses.splice(Number(e.target.dataset.index), 1);
+        save();
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
